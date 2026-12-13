@@ -59,4 +59,15 @@ namespace SirCorrectifsPulsar.Tests
             Assert.Empty(lignes);
         }
     }
+
+    // Un orchestrateur dérivé de celui du jeu, qui redéclare la méthode
+    // interdite sous le même nom (le jeu installé est référencé : il ne s'en
+    // fait plus de substitut, qui masquerait le vrai type quand le greffon le
+    // cherche par son nom).
+    internal class OrchestrateurDerive : MyParallelEntityUpdateOrchestrator
+    {
+        private void PerformParallelUpdate(System.Action<IMyParallelUpdateable> miseAJour)
+        {
+        }
+    }
 }

@@ -37,7 +37,7 @@ namespace SirCorrectifsPulsar.Tests
             var source = Path.Combine(Racine, "Source");
             var fichiers = Directory.GetFiles(source, "*.cs", SearchOption.AllDirectories)
                 .Select(f => new KeyValuePair<string, string>(
-                    Path.GetRelativePath(Racine, f).Replace(Path.DirectorySeparatorChar, '/'),
+                    f.Substring(Racine.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/'),
                     File.ReadAllText(f, Encoding.UTF8)))
                 .OrderBy(f => f.Key, StringComparer.Ordinal)
                 .ToList();

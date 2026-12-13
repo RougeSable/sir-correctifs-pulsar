@@ -158,8 +158,16 @@ Quand le joueur est sur PU ou PTU, le greffon envoie ses propres erreurs et les 
 
 ```
 dotnet build sir-correctifs-pulsar.csproj          # le greffon (dossier Bin64 du jeu : voir Directory.Build.props.example)
-dotnet test tests/tests.csproj                     # les tests de la logique, sans le jeu
+dotnet test tests/tests.csproj                     # les tests : la logique, et le banc des crochets (il lit le jeu installé)
+dotnet test tests/tests.csproj --filter FullyQualifiedName~CrochetsDuJeuTests   # le banc des crochets seul
 ```
+
+### Le banc des crochets
+
+Une mise à jour du jeu peut renommer, changer ou supprimer une méthode à laquelle le greffon s'accroche : la compilation ne dit rien, et l'accroche tombe chez les joueurs. Le banc (`tests/CrochetsDuJeuTests.cs`, `tests/BancDesCrochets.cs`) pose toutes les accroches du greffon, celles d'`Accroches.cs` et des autres fichiers qui accrochent le jeu, exactement comme au chargement dans le jeu (par `GreffonSirCorrectifsPulsar.PoserLesAccroches`, le même chemin que `Init`), contre les bibliothèques du jeu installé, sans lancer le jeu. Il vérifie la liste exacte des méthodes du jeu accrochées (ou dont l'appel est encadré), échoue en nommant la méthode si une accroche ne se pose pas (méthode introuvable, paramètres changés, accroche refusée), puis retire ses accroches.
+
+- Le dossier du jeu est celui de la variable d'environnement `SE_BIN64` (le dossier `Bin64` du jeu). Si ce dossier est incomplet (il lui manque Havok, le réseau ou le moteur de rendu), le banc cherche le jeu complet dans les emplacements Steam les plus courants.
+- Si la variable d'environnement `SIR_ACCROCHES_RELEVEES` est posée, le banc écrit dans ce fichier une ligne par méthode du jeu accrochée, triées et sans doublon, au format du relevé `greffes.txt` de Sir Correctifs Torch : `<nom du greffon>;<Type.FullName>.<méthode>(<types des paramètres>)`. Le studio repasse ce banc à chaque mise à jour du jeu installé.
 
 Pulsar compile lui-même le dossier `Source` (fiche `PluginHub/sir-correctifs-pulsar.xml`).
 

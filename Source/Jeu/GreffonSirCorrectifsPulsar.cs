@@ -39,10 +39,7 @@ namespace SirCorrectifsPulsar
             try
             {
                 m_harmony = new Harmony(Identifiant);
-                AccrochesMinerai.Poser(m_harmony);
-                AccrochesEcrans.Poser(m_harmony);
-                AccrochesBlocs.Poser(m_harmony);
-                MesureDuFil.Poser(m_harmony);
+                PoserLesAccroches(m_harmony);
                 var posees = 0;
                 foreach (var accroche in Accroches.Toutes)
                 {
@@ -56,6 +53,17 @@ namespace SirCorrectifsPulsar
             {
                 Journal.Erreur("accroches impossibles à poser : aucun relevé", e);
             }
+        }
+
+        // Toutes les accroches du greffon, dans l'ordre où l'initialisation les
+        // pose. Le banc des crochets des tests passe par ici aussi : il pose les
+        // accroches comme au chargement dans le jeu, contre le jeu installé.
+        internal static void PoserLesAccroches(Harmony harmony)
+        {
+            AccrochesMinerai.Poser(harmony);
+            AccrochesEcrans.Poser(harmony);
+            AccrochesBlocs.Poser(harmony);
+            MesureDuFil.Poser(harmony);
         }
 
         public void Update()

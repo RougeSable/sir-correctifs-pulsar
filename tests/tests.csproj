@@ -2,29 +2,93 @@
 
   <!--
     Tests de Sir Correctifs Pulsar. Ils couvrent la logique pure du greffon
-    (Source/Logique), dont les sources sont incluses ici : ils tournent sans le
-    jeu et sans Pulsar.
+    (Source/Logique) et le banc des crochets : les accroches du greffon
+    (Source/Jeu) se posent dans les tests comme au chargement dans le jeu,
+    contre les bibliotheques du jeu installe (dossier SE_BIN64), sans lancer le
+    jeu.
 
       dotnet test tests/tests.csproj
+
+    Le banc des crochets seul : le meme appel, avec le filtre
+    FullyQualifiedName~CrochetsDuJeuTests.
   -->
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
     <AssemblyName>sir-correctifs-pulsar.tests</AssemblyName>
     <RootNamespace>SirCorrectifsPulsar.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
 
+  <!-- Le jeu : la valeur de Bin64, sinon la variable SE_BIN64, sinon le jeu recopie dans le bac (jeu-installe), sinon les emplacements Steam les plus courants. -->
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <Bin64>$(SE_BIN64)</Bin64>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <Bin64 Condition="Exists('$(MSBuildThisFileDirectory)../jeu-installe/Bin64/Sandbox.Game.dll')">$(MSBuildThisFileDirectory)../jeu-installe/Bin64</Bin64>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <Bin64 Condition="Exists('C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineers\Bin64\Sandbox.Game.dll')">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineers\Bin64</Bin64>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <Bin64 Condition="Exists('D:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64\Sandbox.Game.dll')">D:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64</Bin64>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <Bin64 Condition="Exists('E:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64\Sandbox.Game.dll')">E:\SteamLibrary\steamapps\common\SpaceEngineers\Bin64</Bin64>
+  </PropertyGroup>
+
+  <!-- Le greffon : sa logique, et son code de jeu dont le banc des crochets pose les accroches. -->
   <ItemGroup>
-    <Compile Include="..\Source\Logique\*.cs" Link="Logique\%(Filename)%(Extension)" />
+    <Compile Include="../Source/Logique/*.cs" Link="Logique/%(Filename)%(Extension)" />
+    <Compile Include="../Source/Jeu/*.cs" Link="Jeu/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Le dossier du jeu connu a la compilation, retenu si SE_BIN64 manque a l'execution. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Bin64</_Parameter1>
+      <_Parameter2>$(Bin64)</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- Pulsar le fournit au jeu ; ici il faut qu'il soit la a l'execution pour poser les accroches. -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" />
+    <!-- Le mandataire de la plateforme du jeu de substitution (PlateformeDeSubstitution). -->
+    <PackageReference Include="System.Reflection.DispatchProxy" Version="4.7.1" />
+    <!-- Le jeu en veut la version 8 ; sans elle, le lanceur de tests en charge une plus ancienne et les types du jeu ne se chargent pas. -->
+    <PackageReference Include="System.Collections.Immutable" Version="8.0.0" />
+    <PackageReference Include="System.Reflection.Metadata" Version="8.0.0" />
   </ItemGroup>
+
+  <!-- Le jeu vise l ancien .NET de Windows (net48) : les tests aussi. Ses bibliotheques sont copiees a cote des tests, depuis le dossier du jeu ; le banc charge le reste (leurs dependances) depuis ce dossier. -->
+  <ItemGroup>
+    <Reference Include="System.Xml" />
+    <Reference Include="Sandbox.Game"><HintPath>$(Bin64)/Sandbox.Game.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Sandbox.Common"><HintPath>$(Bin64)/Sandbox.Common.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Sandbox.Graphics"><HintPath>$(Bin64)/Sandbox.Graphics.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="SpaceEngineers.Game"><HintPath>$(Bin64)/SpaceEngineers.Game.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders"><HintPath>$(Bin64)/SpaceEngineers.ObjectBuilders.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage"><HintPath>$(Bin64)/VRage.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage.Game"><HintPath>$(Bin64)/VRage.Game.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage.Input"><HintPath>$(Bin64)/VRage.Input.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage.Library"><HintPath>$(Bin64)/VRage.Library.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage.Math"><HintPath>$(Bin64)/VRage.Math.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="VRage.Render"><HintPath>$(Bin64)/VRage.Render.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="VerifierLeJeu" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Bin64)/Sandbox.Game.dll')"
+           Text="Space Engineers est introuvable (Bin64 = '$(Bin64)'). Donner le chemin de Bin64 : la variable SE_BIN64, ou dotnet test -p:Bin64=..." />
+  </Target>
 
 </Project>
